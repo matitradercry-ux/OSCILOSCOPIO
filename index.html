@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔬 Entrenador Avanzado: UNI-T UTG932E + Owon SDS1002 Fix</title>
+    <style>
+        :root {
+            --bg-lab: #0f172a;
+            --panel-utg: #ffffff;
+            --panel-owon: #334155;
+            --screen-owon: #040d12;
+            --trace-color: #00ffcc;
+            --text-light: #f8fafc;
+        }
+
+        body {
+            background-color: var(--bg-lab);
+            color: var(--text-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px dashed #334155;
+            padding-bottom: 15px;
+        }
+        header h1 { margin: 0; font-size: 24px; color: #38bdf8; }
+        header p { margin: 5px 0 0 0; font-size: 14px; color: #94a3b8; }
+
+        .lab-bench {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 25px;
+            box-sizing: border-box;
+        }
+
+        @media (max-width: 1100px) {
+            .lab-bench { grid-template-columns: 1fr; }
+        }
+
+        /* ESTILO GENERADOR UNI-T UTG932E */
+        .utg-generator {
+            background-color: var(--panel-utg);
+            color: #1e293b;
+            border-radius: 12px;
+            padding: 20px;
+            border: 4px solid #cbd5e1;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1), 0 10px 15px -3px rgba(0,0,0,0.3);
+            height: fit-content;
+        }
+
+        .utg-brand {
+            font-weight: 900;
+            font-size: 15px;
+            color: #dc2626;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .utg-model { font-size: 11px; color: #64748b; font-family: monospace; }
+
+        .utg-screen {
+            background-color: #1e293b;
+            color: #fde047;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            margin-bottom: 15px;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
+        }
+        .utg-screen-row { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 13px;}
+        .utg-screen-val { color: #ffffff; font-weight: bold; }
+
+        .utg-keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 15px;
+        }
+        .utg-btn {
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 8px 2px;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 2px 0 #cbd5e1;
+        }
+        .utg-btn:active { transform: translateY(1px); box-shadow: none; }
+        .utg-btn.wave-select.active { background-color: #0284c7; color: white; border-color: #0284c7; }
+
+        .utg-inputs {
+            background-color: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        .utg-input-combo {
+            display: flex;
+            gap: 4px;
+            width: 140px;
+        }
+        .utg-input-combo input {
+            width: 100%;
+            padding: 4px;
+            font-family: monospace;
+            font-weight: bold;
+            border: 2px solid #cbd5e1;
+            border-radius: 4px;
+            text-align: right;
+        }
+        .utg-input-combo select {
+            padding: 4px;
+            font-weight: bold;
+            border: 2px solid #cbd5e1;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+        }
+        .utg-input-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .utg-input-group label { font-size: 11px; font-weight: 700; color: #475569; }
+
+        /* ESTILO OSCILOSCOPIO OWON SDS1002 */
+        .owon-oscilloscope {
+            background-color: var(--panel-owon);
+            border-radius: 14px;
+            padding: 20px;
+            border: 4px solid #475569;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.4);
+        }
+
+        .owon-interface {
+            display: grid;
+            grid-template-columns: 1fr 220px;
+            gap: 20px;
+        }
+
+        @media (max-width: 850px) {
+            .owon-interface { grid-template-columns: 1fr; }
+        }
+
+        .owon-screen-container {
+            border: 4px solid #1e293b;
+            border-radius: 6px;
+            padding: 2px;
+            background-color: #040d12;
+        }
+
+        /* PANEL DE MANDOS FÍSICOS */
+        .owon-chassis {
+            background-color: #1e293b;
+            border-radius: 8px;
+            padding: 15px;
+            border: 2px solid #475569;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .chassis-section {
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 10px;
+            background-color: #0f172a;
+        }
+        .chassis-section h3 {
+            margin: 0 0 8px 0;
+            font-size: 11px;
+            color: #38bdf8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: center;
+        }
+
+        .knob-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        .knob-container label { font-size: 10px; font-weight: bold; color: #94a3b8; }
+        .knob-select {
+            width: 100%;
+            padding: 6px;
+            background-color: #334155;
+            color: white;
+            border: 1px solid #475569;
+            border-radius: 4px;
+            font-weight: bold;
+            font-family: monospace;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .owon-console-bar {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            background-color: #1e293b;
+            padding: 10px;
+            border-radius: 6px;
+            align-items: center;
+        }
+
+        .owon-btn {
+            color: white;
+            border: 1px solid #1e293b;
+            padding: 8px 14px;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .btn-run { background: #16a34a; }
+        .btn-stop { background: #dc2626; }
+
+        /* PANEL DE MEDICIONES */
+        .measure-panel {
+            display: none;
+            background-color: rgba(15, 23, 42, 0.95);
+            border: 2px solid #38bdf8;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: monospace;
+        }
+        .measure-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+        }
+        .measure-item {
+            background-color: #1e293b;
+            padding: 8px 12px;
+            border-radius: 4px;
+            border-left: 3px solid #00ffcc;
+        }
+        .measure-label { font-size: 11px; color: #94a3b8; display: block; }
+        .measure-value { font-size: 14px; font-weight: bold; color: #ffffff; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🔬 Entrenador Avanzado de Instrumental de Medición</h1>
+        <p>Ajuste de escalas analógicas y simulación interactiva corregida ($V_{pp} \rightarrow V_p$)</p>
+    </header>
+
+    <div class="container lab-bench">
+        
+        <div class="utg-generator">
+            <div class="utg-brand">
+                <span>UNI-T</span>
+                <span class="utg-model">UTG932E Full Feature</span>
+            </div>
+
+            <div class="utg-screen">
+                <div class="utg-screen-row"><span>CH1: ON</span><span id="screen-type" style="color:#0284c7; font-weight:bold;">SINE</span></div>
+                <div class="utg-screen-row"><span>Freq:</span><span class="utg-screen-val" id="screen-freq">-</span></div>
+                <div class="utg-screen-row"><span>Amp:</span><span class="utg-screen-val" id="screen-amp">-</span></div>
+                <div class="utg-screen-row"><span>Offset:</span><span class="utg-screen-val" id="screen-offset">-</span></div>
+                <div class="utg-screen-row"><span>Phase:</span><span class="utg-screen-val" id="screen-phase">-</span></div>
+            </div>
+
+            <div class="utg-keypad">
+                <button class="utg-btn wave-select active" onclick="setWaveType('senoidal', this)">Sine</button>
+                <button class="utg-btn wave-select" onclick="setWaveType('cuadrada', this)">Square</button>
+                <button class="utg-btn wave-select" onclick="setWaveType('triangular', this)">Ramp</button>
+                <button class="utg-btn wave-select" onclick="setWaveType('continua', this)">DC</button>
+            </div>
+
+            <div class="utg-inputs">
+                <div class="utg-input-group">
+                    <label>Frecuencia:</label>
+                    <div class="utg-input-combo">
+                        <input type="number" id="param-freq" value="1" min="0.001" step="any" oninput="updateGenerator()">
+                        <select id="unit-freq" onchange="updateGenerator()">
+                            <option value="1">Hz</option>
+                            <option value="1000" selected>kHz</option>
+                            <option value="1000000">MHz</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="utg-input-group">
+                    <label>Amplitud (Vpp):</label>
+                    <div class="utg-input-combo">
+                        <input type="number" id="param-amp" value="5" min="0" step="any" oninput="updateGenerator()">
+                        <select id="unit-amp" onchange="updateGenerator()">
+                            <option value="0.001">mV</option>
+                            <option value="1" selected>V</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="utg-input-group">
+                    <label>Offset DC:</label>
+                    <div class="utg-input-combo">
+                        <input type="number" id="param-offset" value="0" step="any" oninput="updateGenerator()">
+                        <select id="unit-offset" onchange="updateGenerator()">
+                            <option value="0.001">mV</option>
+                            <option value="1" selected>V</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="utg-input-group">
+                    <label>Fase (Grados °):</label>
+                    <div class="utg-input-combo">
+                        <input type="number" id="param-phase" value="0" min="-360" max="360" step="any" oninput="updateGenerator()" style="width:100%">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="owon-oscilloscope">
+            <div class="owon-topbar">
+                <span>OWON SDS1002 Bench Chassis</span>
+                <span id="lbl-scope-status" style="color:#22c55e;">● RUN</span>
+            </div>
+
+            <div class="owon-interface">
+                <div class="owon-screen-container">
+                    <canvas id="scopeCanvas" width="600" height="320"></canvas>
+                </div>
+
+                <div class="owon-chassis">
+                    <div class="chassis-section">
+                        <h3>Vertical (CH1)</h3>
+                        <div class="knob-container">
+                            <label>VOLTS / DIV</label>
+                            <select id="knob-volts" class="knob-select" onchange="updateGenerator()">
+                                <option value="0.1">100 mV</option>
+                                <option value="0.2">200 mV</option>
+                                <option value="0.5">500 mV</option>
+                                <option value="1" selected>1 V</option>
+                                <option value="2">2 V</option>
+                                <option value="5">5 V</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="chassis-section">
+                        <h3>Horizontal</h3>
+                        <div class="knob-container">
+                            <label>TIME / DIV</label>
+                            <select id="knob-time" class="knob-select" onchange="updateGenerator()">
+                                <option value="0.00005">50 µs</option>
+                                <option value="0.0001">100 µs</option>
+                                <option value="0.0002" selected>200 µs</option>
+                                <option value="0.0005">500 µs</option>
+                                <option value="0.001">1 ms</option>
+                                <option value="0.002">2 ms</option>
+                                <option value="0.005">5 ms</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="owon-console-bar">
+                <button id="btn-trigger-state" class="owon-btn btn-stop" onclick="toggleRunStop()">🛑 STOP</button>
+                <button class="owon-btn" style="background: #475569;" onclick="toggleMeasure()">📊 MEASURE</button>
+                
+                <div style="font-size:11px; color:#94a3b8; margin-left:auto; display:flex; gap:15px;">
+                    <span>CH1: <strong id="lbl-status-volts">1V</strong> / div</span>
+                    <span>M: <strong id="lbl-status-time">200µs</strong> / div</span>
+                </div>
+            </div>
+
+            <div class="measure-panel" id="measureBox">
+                <div style="font-weight:bold; color:#38bdf8; margin-bottom:10px; font-size:13px;">🔍 Automatized Measurements (Valores Computados en Tiempo Real)</div>
+                <div class="measure-grid">
+                    <div class="measure-item"><span class="measure-label">Tensión de Pico (Vp)</span><span class="measure-value" id="m-vp">-</span></div>
+                    <div class="measure-item"><span class="measure-label">Voltaje Pico-Pico (Vpp)</span><span class="measure-value" id="m-vpp">-</span></div>
+                    <div class="measure-item"><span class="measure-label">Período (T)</span><span class="measure-value" id="m-t">-</span></div>
+                    <div class="measure-item"><span class="measure-label">Frecuencia (f)</span><span class="measure-value" id="m-f">-</span></div>
+                    <div class="measure-item"><span class="measure-label">Fase (θ)</span><span class="measure-value" id="m-phase">-</span></div>
+                    <div class="measure-item"><span class="measure-label">Valor Eficaz (Vef / RMS)</span><span class="measure-value" id="m-vef">-</span></div>
+                    <div class="measure-item"><span class="measure-label">Valor Medio (Vmed)</span><span class="measure-value" id="m-vmed">-</span></div>
+                    <div class="measure-item"><span class="measure-label">Velocidad Angular (ω)</span><span class="measure-value" id="m-omega">-</span></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let waveType = 'senoidal';
+        let animationTime = 0;
+        let isRunning = true;
+
+        const canvas = document.getElementById('scopeCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function setWaveType(type, element) {
+            waveType = type;
+            document.querySelectorAll('.wave-select').forEach(b => b.classList.remove('active'));
+            if(element) element.classList.add('active');
+            
+            document.getElementById('screen-type').innerText = type.toUpperCase();
+            
+            const isDC = type === 'continua';
+            document.getElementById('param-freq').disabled = isDC;
+            document.getElementById('unit-freq').disabled = isDC;
+            document.getElementById('param-amp').disabled = isDC;
+            document.getElementById('unit-amp').disabled = isDC;
+            document.getElementById('param-phase').disabled = isDC;
+
+            updateGenerator();
+        }
+
+        function getCalculatedValues() {
+            const freqRaw = parseFloat(document.getElementById('param-freq').value) || 0;
+            const freqMult = parseFloat(document.getElementById('unit-freq').value);
+            const f = freqRaw * freqMult;
+
+            const ampRaw = parseFloat(document.getElementById('param-amp').value) || 0;
+            const ampMult = parseFloat(document.getElementById('unit-amp').value);
+            const vpp = ampRaw * ampMult;
+            const vp = vpp / 2; // FIX CLAVE: El pico es la mitad del valor Pico a Pico ingresado
+
+            const offsetRaw = parseFloat(document.getElementById('param-offset').value) || 0;
+            const offsetMult = parseFloat(document.getElementById('unit-offset').value);
+            const offset = offsetRaw * offsetMult;
+
+            const ph = parseFloat(document.getElementById('param-phase').value) || 0;
+
+            const voltsPerDiv = parseFloat(document.getElementById('knob-volts').value);
+            const timePerDiv = parseFloat(document.getElementById('knob-time').value);
+
+            return { f, vpp, vp, offset, ph, voltsPerDiv, timePerDiv };
+        }
+
+        function updateGenerator() {
+            const data = getCalculatedValues();
+
+            document.getElementById('screen-freq').innerText = waveType === 'continua' ? '0.00 Hz' : (data.f >= 1000000 ? `${(data.f/1000000).toFixed(3)} MHz` : (data.f >= 1000 ? `${(data.f/1000).toFixed(2)} kHz` : `${data.f.toFixed(1)} Hz`));
+            document.getElementById('screen-amp').innerText = waveType === 'continua' ? '---' : (data.vpp < 1 ? `${(data.vpp*1000).toFixed(0)} mVpp` : `${data.vpp.toFixed(2)} Vpp`);
+            document.getElementById('screen-offset').innerText = data.offset < 1 && data.offset > -1 && data.offset !== 0 ? `${(data.offset*1000).toFixed(0)} mVcc` : `${data.offset.toFixed(2)} Vcc`;
+            document.getElementById('screen-phase').innerText = waveType === 'continua' ? '---' : `${data.ph.toFixed(1)} °`;
+
+            document.getElementById('lbl-status-volts').innerText = data.voltsPerDiv < 1 ? `${data.voltsPerDiv * 1000}mV` : `${data.voltsPerDiv}V`;
+            document.getElementById('lbl-status-time').innerText = data.timePerDiv < 0.001 ? `${data.timePerDiv * 1000000}µs` : `${data.timePerDiv * 1000}ms`;
+
+            calculateMathBox(data.f, data.vpp, data.vp, data.offset, data.ph);
+        }
+
+        function toggleRunStop() {
+            isRunning = !isRunning;
+            const btn = document.getElementById('btn-trigger-state');
+            const indicator = document.getElementById('lbl-scope-status');
+
+            if(isRunning) {
+                btn.innerText = "🛑 STOP";
+                btn.className = "owon-btn btn-stop";
+                indicator.innerText = "● RUN";
+                indicator.style.color = "#22c55e";
+            } else {
+                btn.innerText = "▶ RUN";
+                btn.className = "owon-btn btn-run";
+                indicator.innerText = "● STOP";
+                indicator.style.color = "#dc2626";
+            }
+        }
+
+        function toggleMeasure() {
+            const box = document.getElementById('measureBox');
+            box.style.display = box.style.display === 'block' ? 'none' : 'block';
+            updateGenerator();
+        }
+
+        function calculateMathBox(f, vpp, vp, offset, ph) {
+            let T = f > 0 ? 1 / f : 0;
+            let omega = 2 * Math.PI * f;
+            let vef = 0;
+            let vmed = offset;
+
+            if (waveType === 'continua') {
+                vp = 0; vpp = 0; T = 0; f = 0; omega = 0; vef = offset; vmed = offset;
+            } else if (waveType === 'senoidal') {
+                vef = Math.sqrt(Math.pow(vp / Math.sqrt(2), 2) + Math.pow(offset, 2));
+            } else if (waveType === 'cuadrada') {
+                vef = Math.sqrt(Math.pow(vp, 2) + Math.pow(offset, 2));
+            } else if (waveType === 'triangular') {
+                vef = Math.sqrt(Math.pow(vp / Math.sqrt(3), 2) + Math.pow(offset, 2));
+            }
+
+            document.getElementById('m-vp').innerText = waveType === 'continua' ? '0 V' : `${vp.toFixed(3)} V`;
+            document.getElementById('m-vpp').innerText = waveType === 'continua' ? '0 V' : `${vpp.toFixed(3)} V`;
+            document.getElementById('m-t').innerText = T === 0 ? '∞' : (T < 0.001 ? `${(T*1000000).toFixed(2)} µs` : `${(T*1000).toFixed(2)} ms`);
+            document.getElementById('m-f').innerText = f === 0 ? '0 Hz' : (f >= 1000000 ? `${(f/1000000).toFixed(3)} MHz` : (f >= 1000 ? `${(f/1000).toFixed(2)} kHz` : `${f.toFixed(1)} Hz`));
+            document.getElementById('m-phase').innerText = waveType === 'continua' ? '---' : `${ph.toFixed(1)} °`;
+            document.getElementById('m-vef').innerText = `${vef.toFixed(3)} V`;
+            document.getElementById('m-vmed').innerText = `${vmed.toFixed(3)} V`;
+            document.getElementById('m-omega').innerText = omega === 0 ? '0 rad/s' : `${omega.toFixed(1)} rad/s`;
+        }
+
+        function scopeLoop() {
+            if (isRunning) {
+                animationTime += 0.03;
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const w = canvas.width;
+            const h = canvas.height;
+            const centerY = h / 2;
+
+            const data = getCalculatedValues();
+
+            // 1. REJILLA MATEMÁTICA
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            const divX = w / 10;
+            const divY = h / 8;
+
+            for(let x = 0; x <= w; x += divX) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+            }
+            for(let y = 0; y <= h; y += divY) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(w/2, 0); ctx.lineTo(w/2, h); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, centerY); ctx.lineTo(w, centerY); ctx.stroke();
+
+            // 2. RENDERIZADO DE TRAZO CON ESCALA CORREGIDA
+            const totalVisibleTime = 10 * data.timePerDiv;
+            const phaseRad = data.ph * (Math.PI / 180);
+
+            ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--trace-color').trim();
+            ctx.lineWidth = 2.5;
+            ctx.shadowBlur = 4;
+            ctx.shadowColor = ctx.strokeStyle;
+            ctx.beginPath();
+
+            let firstPoint = true;
+
+            for (let x = 0; x < w; x++) {
+                let t = (x / w) * totalVisibleTime;
+                let yVal = 0;
+
+                // FIX CLAVE: Se usa data.vp para modular el pico máximo, no data.amp entero
+                if (waveType === 'senoidal') {
+                    yVal = data.vp * Math.sin(2 * Math.PI * data.f * t - animationTime + phaseRad) + data.offset;
+                } else if (waveType === 'cuadrada') {
+                    let s = Math.sin(2 * Math.PI * data.f * t - animationTime + phaseRad);
+                    yVal = data.vp * (s >= 0 ? 1 : -1) + data.offset;
+                } else if (waveType === 'triangular') {
+                    yVal = (2 * data.vp / Math.PI) * Math.asin(Math.sin(2 * Math.PI * data.f * t - animationTime + phaseRad)) + data.offset;
+                } else if (waveType === 'continua') {
+                    yVal = data.offset;
+                }
+
+                // Convertir la amplitud de voltaje real a píxeles basados en Volts/Div seleccionados
+                let pixelY = centerY - (yVal / data.voltsPerDiv) * divY;
+
+                if(pixelY < 0) pixelY = 0;
+                if(pixelY > h) pixelY = h;
+
+                if (firstPoint) {
+                    ctx.moveTo(x, pixelY);
+                    firstPoint = false;
+                } else {
+                    ctx.lineTo(x, pixelY);
+                }
+            }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            requestAnimationFrame(scopeLoop);
+        }
+
+        updateGenerator();
+        requestAnimationFrame(scopeLoop);
+    </script>
+</body>
+</html>
